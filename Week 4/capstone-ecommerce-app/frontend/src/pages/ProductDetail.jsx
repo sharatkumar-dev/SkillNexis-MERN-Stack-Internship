@@ -181,7 +181,7 @@ export const ProductDetail = () => {
           >
             <span>{formatPrice(product.price)}</span>
             <span style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', fontWeight: 500 }}>
-              INCL. ALL TAXES
+              EXCL. 18% GST
             </span>
           </div>
 
@@ -248,10 +248,12 @@ export const ProductDetail = () => {
 
             {!isOutOfStock && (
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                <label htmlFor="product-qty" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                   SELECT QUANTITY:
-                </span>
+                </label>
                 <select
+                  id="product-qty"
+                  name="quantity"
                   className="form-control"
                   style={{ width: '90px', padding: '0.35rem 0.65rem', fontFamily: 'var(--font-mono)' }}
                   value={qty}

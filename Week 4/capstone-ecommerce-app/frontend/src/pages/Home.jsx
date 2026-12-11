@@ -24,6 +24,7 @@ import {
   Zap,
   CheckCircle2,
   Mail,
+  Flame,
 } from 'lucide-react';
 
 export const Home = () => {
@@ -32,6 +33,7 @@ export const Home = () => {
   const initialCategory = searchParams.get('category') || 'All';
 
   const [products, setProducts] = useState([]);
+  const [featuredProducts, setFeaturedProducts] = useState([]);
   const [categories, setCategories] = useState(['All']);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [sortBy, setSortBy] = useState('newest');
@@ -49,7 +51,7 @@ export const Home = () => {
     setSelectedCategory(searchParams.get('category') || 'All');
   }, [searchParams]);
 
-  // Fetch unique categories
+  // Fetch unique categories and live featured products
   useEffect(() => {
     const fetchCategories = async () => {
       try {
@@ -61,7 +63,25 @@ export const Home = () => {
         console.error('Error fetching categories:', err);
       }
     };
+
+    const fetchFeatured = async () => {
+      try {
+        const { data } = await API.get('/products', { params: { limit: 20, sort: 'rating_desc' } });
+        const list = data?.data?.products;
+        if (Array.isArray(list) && list.length > 0) {
+          const featured = list.filter((p) => p.isFeatured);
+          setFeaturedProducts(featured.length > 0 ? featured : list.slice(0, 3));
+        } else {
+          setFeaturedProducts(INITIAL_PRODUCTS.filter((p) => p.isFeatured));
+        }
+      } catch (err) {
+        console.error('Error fetching featured products:', err);
+        setFeaturedProducts(INITIAL_PRODUCTS.filter((p) => p.isFeatured));
+      }
+    };
+
     fetchCategories();
+    fetchFeatured();
   }, []);
 
   // Fetch products whenever search, category, sort, or page changes
@@ -260,8 +280,13 @@ export const Home = () => {
     ...getCategoryDetails(catName),
   }));
 
-  // Fixed featured products for the spotlight showcase (never overwritten by search)
-  const showcaseProducts = INITIAL_PRODUCTS.filter((p) => p.isFeatured).slice(0, 3);
+  // Live featured products for spotlight & showcase (falls back to mockData only if API fails)
+  const showcaseProducts = featuredProducts.slice(0, 3);
+  const spotlightProduct = featuredProducts[0] || INITIAL_PRODUCTS.find((p) => p.isFeatured) || INITIAL_PRODUCTS[0];
+  const spotlightSku = spotlightProduct?._id ? `SKU-${spotlightProduct._id.slice(-6).toUpperCase()}` : 'SKU-001';
+  const spotlightImage = spotlightProduct?.imageUrl?.startsWith('http')
+    ? spotlightProduct.imageUrl
+    : 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=600&q=80';
 
   return (
     <div>
@@ -331,42 +356,42 @@ export const Home = () => {
           {/* Right Column: Flagship Spotlight Card */}
           <div>
             <div className="flagship-card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+              <div className="flagship-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', gap: '0.5rem', flexWrap: 'wrap' }}>
                 <span className="spec-chip" style={{ background: 'rgba(245, 158, 11, 0.15)', color: 'var(--text-amber)' }}>
-                  🔥 FLAGSHIP SPOTLIGHT
+                  <Flame size={13} /> FLAGSHIP SPOTLIGHT
                 </span>
                 <span style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
-                  SKU-WS-09X
+                  {spotlightSku}
                 </span>
               </div>
 
               <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 'var(--radius-sm)', marginBottom: '1.25rem', height: '220px', background: '#090a0f', border: '1px solid var(--border-subtle)' }}>
                 <img
-                  src="https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=600&q=80"
-                  alt="Titan-X9 Studio Workstation"
+                  src={spotlightImage}
+                  alt={spotlightProduct?.name || 'Flagship Hardware'}
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
                 <div style={{ position: 'absolute', bottom: '10px', right: '10px', background: 'rgba(9, 10, 15, 0.85)', backdropFilter: 'blur(8px)', padding: '0.35rem 0.75rem', borderRadius: 'var(--radius-xs)', border: '1px solid var(--border-amber)' }}>
                   <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-amber)', fontSize: '0.78rem', fontWeight: 700 }}>
-                    ₹4,25,000
+                    ₹{Number(spotlightProduct?.price || 0).toLocaleString('en-IN')}
                   </span>
                 </div>
               </div>
 
               <h3 style={{ fontSize: '1.25rem', marginBottom: '0.35rem' }}>
-                Titan-X9 Studio Workstation
+                {spotlightProduct?.name}
               </h3>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', marginBottom: '0.85rem' }}>
-                64-Core Threadripper PRO • 128GB DDR5 ECC • Dual RTX 4090 • Liquid Cooled
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', marginBottom: '0.85rem', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                {spotlightProduct?.description}
               </p>
 
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.85rem' }}>
+              <div className="flagship-card-footer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.85rem', gap: '0.75rem', flexWrap: 'wrap' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', color: 'var(--text-amber)', fontSize: '0.85rem', fontWeight: 600 }}>
-                  <Star size={14} fill="var(--text-amber)" /> 4.9 <span style={{ color: 'var(--text-muted)', fontSize: '0.76rem', fontWeight: 400 }}>(128 reviews)</span>
+                  <Star size={14} fill="var(--text-amber)" /> {spotlightProduct?.rating ?? 4.9} <span style={{ color: 'var(--text-muted)', fontSize: '0.76rem', fontWeight: 400 }}>({spotlightProduct?.numReviews ?? 0} reviews)</span>
                 </div>
-                <a href="#catalog" className="btn btn-primary btn-sm">
-                  View in Catalog <ArrowRight size={14} />
-                </a>
+                <Link to={`/product/${spotlightProduct?._id}`} className="btn btn-primary btn-sm">
+                  View Product <ArrowRight size={14} />
+                </Link>
               </div>
             </div>
           </div>
@@ -381,7 +406,7 @@ export const Home = () => {
           </div>
           <div>
             <div style={{ fontWeight: 700, fontSize: '0.92rem', marginBottom: '0.15rem' }}>Free Express Shipping</div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Complimentary on orders above ₹50,000</div>
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Complimentary on orders over ₹999</div>
           </div>
         </div>
 
@@ -437,7 +462,8 @@ export const Home = () => {
           {categoryMeta.map((cat) => {
             const isActive = selectedCategory === cat.name;
             return (
-              <div
+              <button
+                type="button"
                 key={cat.name}
                 className={`category-tile ${isActive ? 'active' : ''}`}
                 onClick={() => handleCategoryClick(cat.name)}
@@ -457,7 +483,7 @@ export const Home = () => {
                 <span style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--text-amber)', display: 'flex', alignItems: 'center', gap: '0.25rem', marginTop: 'auto' }}>
                   Browse Collection <ArrowUpRight size={12} />
                 </span>
-              </div>
+              </button>
             );
           })}
         </div>
@@ -478,7 +504,7 @@ export const Home = () => {
             </span>
           </div>
 
-          <div className="products-grid">
+          <div className="products-grid products-grid--featured">
             {showcaseProducts.map((product) => (
               <ProductCard key={`featured-${product._id}`} product={product} />
             ))}
@@ -720,7 +746,7 @@ export const Home = () => {
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.85rem' }}>
               <img
-                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80"
+                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80"
                 alt="Dr. Aris Thorne"
                 style={{ width: '38px', height: '38px', borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--border-amber)' }}
               />
@@ -744,7 +770,7 @@ export const Home = () => {
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', borderTop: '1px solid var(--border-subtle)', paddingTop: '0.85rem' }}>
               <img
-                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80"
+                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80"
                 alt="Kavya Patel"
                 style={{ width: '38px', height: '38px', borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--border-amber)' }}
               />
@@ -797,7 +823,7 @@ export const Home = () => {
 
           {newsletterSubscribed ? (
             <div style={{ padding: '0.9rem 1.25rem', background: 'var(--success-bg)', border: '1px solid #10b981', color: '#a7f3d0', borderRadius: 'var(--radius-sm)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', fontFamily: 'var(--font-mono)', fontSize: '0.88rem' }}>
-              <CheckCircle2 size={18} color="var(--success)" /> You're subscribed! Check your inbox for the latest hardware drops.
+              <CheckCircle2 size={18} color="var(--success)" /> You're subscribed! (Demo mode — no email is sent)
             </div>
           ) : (
             <form onSubmit={handleNewsletterSubmit} style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', justifyContent: 'center' }}>

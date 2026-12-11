@@ -81,6 +81,7 @@ export const ProductCard = ({ product }) => {
               to={`/product/${product._id}`}
               className="btn btn-secondary btn-sm"
               title="View Product Details"
+              aria-label={`View details for ${product.name}`}
               style={{ padding: '0.45rem 0.6rem' }}
             >
               <Eye size={15} />

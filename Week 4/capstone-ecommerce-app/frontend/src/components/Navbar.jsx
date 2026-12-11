@@ -18,6 +18,7 @@ export const Navbar = () => {
   const { cartCount } = useCart();
   const [searchTerm, setSearchTerm] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const navigate = useNavigate();
 
   const handleSearchSubmit = (e) => {
@@ -63,7 +64,10 @@ export const Navbar = () => {
         <form className="nav-search-bar" onSubmit={handleSearchSubmit}>
           <Search size={16} className="nav-search-icon" />
           <input
+            id="nav-search"
+            name="search"
             type="text"
+            aria-label="Search products"
             placeholder="Search products, electronics, hardware, essentials..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -72,8 +76,19 @@ export const Navbar = () => {
 
         {/* Action Controls */}
         <div className="nav-actions">
+          {/* Mobile Search Toggle */}
+          <button
+            type="button"
+            className="mobile-search-toggle"
+            onClick={() => setMobileSearchOpen((prev) => !prev)}
+            aria-label="Toggle search"
+            aria-expanded={mobileSearchOpen}
+          >
+            <Search size={18} />
+          </button>
+
           {/* Cart Trigger */}
-          <Link to="/cart" className="cart-icon-btn" title="View Shopping Cart">
+          <Link to="/cart" className="cart-icon-btn" title="View Shopping Cart" aria-label="View shopping cart">
             <ShoppingBag size={18} />
             {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
           </Link>
@@ -210,6 +225,32 @@ export const Navbar = () => {
           )}
         </div>
       </div>
+
+      {mobileSearchOpen && (
+        <form
+          className="mobile-search-drawer"
+          onSubmit={(e) => {
+            handleSearchSubmit(e);
+            setMobileSearchOpen(false);
+          }}
+        >
+          <div style={{ position: 'relative' }}>
+            <Search size={16} className="nav-search-icon" />
+            <input
+              id="mobile-nav-search"
+              name="search"
+              type="text"
+              aria-label="Search products"
+              className="form-control"
+              style={{ paddingLeft: '2.4rem', background: 'var(--bg-surface-dim)' }}
+              placeholder="Search products, hardware, essentials..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              autoFocus
+            />
+          </div>
+        </form>
+      )}
     </header>
   );
 };

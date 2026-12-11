@@ -127,8 +127,10 @@ export const Cart = () => {
 
               {/* Quantity Select */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <label style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Qty:</label>
+                <label htmlFor={`qty-${item.product}`} style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Qty:</label>
                 <select
+                  id={`qty-${item.product}`}
+                  name="quantity"
                   className="form-control"
                   style={{ width: '75px', padding: '0.3rem 0.5rem', fontFamily: 'var(--font-mono)', fontSize: '0.82rem' }}
                   value={item.qty}
