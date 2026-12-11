@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, Navigate } from 'react-router-dom';
 import API from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -28,12 +28,17 @@ export const Checkout = () => {
   });
 
   const [paymentMethod, setPaymentMethod] = useState('CashOnDelivery');
+  const [cardDetails, setCardDetails] = useState({
+    cardNumber: '',
+    cardName: user?.name || '',
+    expiry: '',
+    cvv: '',
+  });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
   if (cartItems.length === 0) {
-    navigate('/cart');
-    return null;
+    return <Navigate to="/cart" replace />;
   }
 
   const handleInputChange = (e) => {
@@ -43,12 +48,47 @@ export const Checkout = () => {
     });
   };
 
+  const handleCardChange = (e) => {
+    const { name, value } = e.target;
+    if (name === 'cardNumber') {
+      const digits = value.replace(/\D/g, '').slice(0, 16);
+      const formatted = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+      setCardDetails((prev) => ({ ...prev, cardNumber: formatted }));
+      return;
+    }
+    if (name === 'expiry') {
+      const digits = value.replace(/\D/g, '').slice(0, 4);
+      const formatted = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+      setCardDetails((prev) => ({ ...prev, expiry: formatted }));
+      return;
+    }
+    if (name === 'cvv') {
+      const digits = value.replace(/\D/g, '').slice(0, 4);
+      setCardDetails((prev) => ({ ...prev, cvv: digits }));
+      return;
+    }
+    setCardDetails((prev) => ({ ...prev, [name]: value }));
+  };
+
   const handleSubmitOrder = async (e) => {
     e.preventDefault();
-    setSubmitting(true);
     setError(null);
 
+    if (paymentMethod === 'CreditCard') {
+      const rawCard = cardDetails.cardNumber.replace(/\s/g, '');
+      if (rawCard.length < 16 || !cardDetails.cardName.trim() || cardDetails.expiry.length < 5 || cardDetails.cvv.length < 3) {
+        setError('Please enter valid simulated card details (16-digit number, name, MM/YY, and CVV).');
+        return;
+      }
+    }
+
+    setSubmitting(true);
+
     try {
+      if (paymentMethod === 'CreditCard') {
+        await new Promise((resolve) => setTimeout(resolve, 800));
+      }
+
       const orderPayload = {
         orderItems: cartItems.map((item) => ({
           product: item.product,
@@ -66,9 +106,13 @@ export const Checkout = () => {
       };
 
       const { data } = await API.post('/orders', orderPayload);
+      const orderId = data?.data?._id;
+      if (!orderId) {
+        throw new Error('Order confirmation ID was not returned.');
+      }
 
+      navigate(`/order-success/${orderId}`);
       clearCart();
-      navigate(`/order-success/${data.data._id}`);
     } catch (err) {
       setError(err.message || 'Failed to place order. Please check inventory and try again.');
     } finally {
@@ -304,6 +348,89 @@ export const Checkout = () => {
                     </div>
                   </div>
                 </label>
+
+                {paymentMethod === 'CreditCard' && (
+                  <div
+                    style={{
+                      marginTop: '0.25rem',
+                      padding: '1.1rem',
+                      borderRadius: 'var(--radius-sm)',
+                      background: 'var(--bg-surface-dim)',
+                      border: '1px solid var(--border-amber)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.85rem',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                      <span className="spec-chip">SIMULATED GATEWAY // NO REAL CHARGE</span>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                        VISA / MASTERCARD / RUPAY
+                      </span>
+                    </div>
+
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label htmlFor="cardNumber" className="form-label">Card Number</label>
+                      <input
+                        id="cardNumber"
+                        name="cardNumber"
+                        type="text"
+                        inputMode="numeric"
+                        className="form-control"
+                        placeholder="4532 1234 5678 9010"
+                        value={cardDetails.cardNumber}
+                        onChange={handleCardChange}
+                        required
+                      />
+                    </div>
+
+                    <div className="form-group" style={{ marginBottom: 0 }}>
+                      <label htmlFor="cardName" className="form-label">Cardholder Name</label>
+                      <input
+                        id="cardName"
+                        name="cardName"
+                        type="text"
+                        className="form-control"
+                        placeholder="Name on card"
+                        value={cardDetails.cardName}
+                        onChange={handleCardChange}
+                        required
+                      />
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
+                      <div className="form-group" style={{ marginBottom: 0 }}>
+                        <label htmlFor="expiry" className="form-label">Expiry (MM/YY)</label>
+                        <input
+                          id="expiry"
+                          name="expiry"
+                          type="text"
+                          inputMode="numeric"
+                          className="form-control"
+                          placeholder="12/28"
+                          value={cardDetails.expiry}
+                          onChange={handleCardChange}
+                          required
+                        />
+                      </div>
+
+                      <div className="form-group" style={{ marginBottom: 0 }}>
+                        <label htmlFor="cvv" className="form-label">CVV</label>
+                        <input
+                          id="cvv"
+                          name="cvv"
+                          type="password"
+                          inputMode="numeric"
+                          className="form-control"
+                          placeholder="•••"
+                          value={cardDetails.cvv}
+                          onChange={handleCardChange}
+                          required
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
