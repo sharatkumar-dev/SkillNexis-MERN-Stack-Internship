@@ -25,7 +25,7 @@ A complete full-stack e-commerce platform with customer shopping flows, persiste
 | **Authentication & RBAC** | JWT tokens, bcryptjs hashing, stateless `protect` middleware, `adminOnly` route guarding |
 | **E-Commerce Operations** | Shopping cart persistence, stock ceilings, order placement, status tracking (Pending → Processing → Shipped → Delivered) |
 | **Admin Controls & Multer** | Product CRUD with file upload via Multer, stock updates, order status management, business metrics |
-| **Cloud Deployment** | Frontend on **Vercel**, Backend on **Render**, Database on **MongoDB Atlas**, CORS & SPA rewrite configurations |
+| **Cloud Deployment** | Frontend on **Netlify**, Backend on **Render**, Database on **MongoDB Atlas**, CORS & SPA rewrite configurations |
 | **Testing & Documentation** | Automated VS Code REST Client scenarios (`requests.http`) and Postman Collection v2.1 |
 
 ---
@@ -58,7 +58,7 @@ Week 4/
 │   │   ├── postman_collection.json           # Postman Collection v2.1
 │   │   └── package.json
 │   │
-│   ├── frontend/                             # Vite + React 19 SPA
+│   ├── frontend/                             # Vite + React 18 SPA
 │   │   ├── src/
 │   │   │   ├── api/                          # Axios instance with Bearer interceptor
 │   │   │   ├── components/                   # Navbar, Footer, ProductCard, CartDrawer, etc.
@@ -66,7 +66,7 @@ Week 4/
 │   │   │   ├── pages/                        # Home, ProductDetail, Cart, Checkout, Orders, Admin
 │   │   │   ├── App.jsx                       # Route tree with ProtectedRoute & AdminRoute
 │   │   │   └── main.jsx
-│   │   ├── vercel.json                       # Vercel SPA routing rewrite rule
+│   │   ├── netlify.toml                      # Netlify build & SPA routing rewrite rule
 │   │   ├── .env.example                      # Frontend environment template
 │   │   └── package.json
 │   │
@@ -84,5 +84,5 @@ Week 4/
 - **Frontend:** React, Vite, React Router DOM v6+, Lucide React, Axios, Modern CSS
 - **Backend:** Node.js, Express.js, Mongoose, JSONWebToken, Bcrypt.js, Multer, Cors, Dotenv, Morgan
 - **Database:** MongoDB (Local / Atlas Cloud)
-- **Deployment Targets:** Vercel (Frontend), Render (Backend), MongoDB Atlas (Database)
+- **Deployment Targets:** Netlify (Frontend), Render (Backend), MongoDB Atlas (Database)
 - **API Testing:** VS Code REST Client (`.http`), Postman Collection v2.1
