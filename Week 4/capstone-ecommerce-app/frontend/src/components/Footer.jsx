@@ -119,12 +119,6 @@ export const Footer = () => {
               © 2026 NexisStore. Precision Hardware &amp; Systems.
             </span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontFamily: 'var(--font-mono)', fontSize: '0.75rem' }}>
-            <span className="status-ping"></span>
-            <span style={{ color: 'var(--success)' }}>SYSTEMS ONLINE</span>
-            <span style={{ color: 'var(--border-medium)' }}>|</span>
-            <span>SECURE CHECKOUT</span>
-          </div>
         </div>
       </div>
     </footer>
